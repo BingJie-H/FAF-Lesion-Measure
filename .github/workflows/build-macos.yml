@@ -38,8 +38,8 @@ jobs:
         with:
           name: FAF_Lesion_Measure-macOS
           path: |
-            release/FAF_Lesion_Measure_mac
             release/FAF_Lesion_Measure.app
+            release/FAF_Lesion_Measure_mac.zip
             release/使用说明.txt
           if-no-files-found: error
           retention-days: 14

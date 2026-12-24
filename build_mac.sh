@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# 在 macOS 上打包（需本机 Mac，或由 GitHub Actions 调用）
+# 在 macOS 上打包为可双击的 .app（本机 Mac 或 GitHub Actions）
 set -euo pipefail
 cd "$(dirname "$0")"
 
 python3 -m pip install -r requirements.txt -q
+# onedir + windowed → 生成 .app，Finder 可双击
 python3 -m PyInstaller --noconfirm --clean \
   --name FAF_Lesion_Measure \
-  --windowed --onefile \
+  --windowed \
   --paths . \
+  --osx-bundle-identifier com.faf.lesionmeasure \
   --hidden-import PIL._tkinter_finder \
   --hidden-import openpyxl \
   --hidden-import faf_measure \
@@ -30,12 +32,29 @@ python3 -m PyInstaller --noconfirm --clean \
   run_app.py
 
 mkdir -p release
-if [[ -f "dist/FAF_Lesion_Measure" ]]; then
-  cp -f "dist/FAF_Lesion_Measure" "release/FAF_Lesion_Measure_mac"
-elif [[ -d "dist/FAF_Lesion_Measure.app" ]]; then
-  rm -rf "release/FAF_Lesion_Measure.app"
-  cp -R "dist/FAF_Lesion_Measure.app" "release/FAF_Lesion_Measure.app"
+rm -rf "release/FAF_Lesion_Measure.app"
+if [[ ! -d "dist/FAF_Lesion_Measure.app" ]]; then
+  echo "ERROR: dist/FAF_Lesion_Measure.app not found" >&2
+  ls -la dist/ || true
+  exit 1
 fi
+cp -R "dist/FAF_Lesion_Measure.app" "release/FAF_Lesion_Measure.app"
+
+# zip 方便从 Windows 传到 Mac（保留 .app 目录结构）
+rm -f "release/FAF_Lesion_Measure_mac.zip"
+ditto -c -k --sequesterRsrc --keepParent \
+  "release/FAF_Lesion_Measure.app" \
+  "release/FAF_Lesion_Measure_mac.zip"
+
 cp -f "使用说明.txt" "release/使用说明.txt" || true
+{
+  echo ""
+  echo "—— Mac ——"
+  echo "1. 解压 FAF_Lesion_Measure_mac.zip（得到 FAF_Lesion_Measure.app）"
+  echo "2. 首次：右键.app → 打开；若仍拦截："
+  echo "   xattr -dr com.apple.quarantine FAF_Lesion_Measure.app"
+  echo "3. 之后可双击打开（Apple Silicon / M 系列）"
+} >> "release/使用说明.txt"
+
 echo "OK: see release/"
 ls -la release/ | head -20
