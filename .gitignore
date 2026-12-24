@@ -1,0 +1,31 @@
+# build / python
+build/
+dist/
+*.spec
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+package-lock.json
+package.json
+
+# data & outputs (keep local)
+FAF筛选后/
+FAF筛选后.zip
+_batch_all/
+_demo_measure/
+_review/
+_smoke_out/
+release/*.exe
+release/测量结果/
+release/progression_overlays/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.codegraph/
+
+_make_darkness_doc.py
